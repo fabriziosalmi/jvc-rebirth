@@ -56,25 +56,14 @@ else
   ACTIVE_HOME_COMPONENT="com.spocky.projengmenu/com.spocky.projengmenu.ui.home.MainActivity"
 fi
 
-if ! adb -s "$TV_ADDR" shell "pm list packages it.rainet.androidtv" | grep -q "it.rainet.androidtv"; then
-  if [[ -f "$APKS_DIR/raiplay/it.rainet.androidtv.apk" ]]; then
-    adb -s "$TV_ADDR" install-multiple \
-      "$APKS_DIR/raiplay/it.rainet.androidtv.apk" \
-      "$APKS_DIR/raiplay/config.armeabi_v7a.apk" \
-      "$APKS_DIR/raiplay/config.it.apk" \
-      "$APKS_DIR/raiplay/config.xhdpi.apk"
+# RaiPlay and DAZN are third-party applications and are not distributed with this repository.
+# Install them from the official store on the TV before running this script, because stage 2
+# disables the Play Store (scripts/restore-stock.sh re-enables it).
+for PKG in it.rainet.androidtv com.dazn; do
+  if ! adb -s "$TV_ADDR" shell "pm list packages $PKG" | grep -q "$PKG"; then
+    echo "  [!] $PKG is not installed: install it from the official store on the TV (not provided by this repository)."
   fi
-fi
-
-if ! adb -s "$TV_ADDR" shell "pm list packages com.dazn" | grep -q "com.dazn"; then
-  if [[ -f "$APKS_DIR/dazn/com.dazn.apk" ]]; then
-    adb -s "$TV_ADDR" install-multiple \
-      "$APKS_DIR/dazn/com.dazn.apk" \
-      "$APKS_DIR/dazn/config.it.apk" \
-      "$APKS_DIR/dazn/config.en.apk" \
-      "$APKS_DIR/dazn/config.xhdpi.apk"
-  fi
-fi
+done
 
 echo "[2/6] Disabling boot-verified bloatware packages..."
 # CRITICAL NOTE: Never disable FusedLocation, PacProcessor, OsuLogin, SecureElement,
