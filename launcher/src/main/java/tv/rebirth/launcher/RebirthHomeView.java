@@ -1,9 +1,6 @@
 package tv.rebirth.launcher;
 
 import android.content.Context;
-import android.content.res.Resources;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
@@ -22,34 +19,12 @@ public final class RebirthHomeView extends View implements Runnable {
         void onLiveTvShortcutKey(int keyCode);
     }
 
-    private static final int[] APP_RES_IDS = new int[] {
-        R.drawable.ic_app_youtube,
-        R.drawable.ic_app_prime,
-        R.drawable.ic_app_dazn,
-        R.drawable.ic_app_disney,
-        R.drawable.ic_app_raiplay,
-        0
-    };
-
-    private static final int[] CH_RES_IDS = new int[] {
-        R.drawable.ic_ch_rai1,
-        R.drawable.ic_ch_rai3,
-        R.drawable.ic_ch_la7,
-        R.drawable.ic_ch_focus,
-        R.drawable.ic_ch_raistoria,
-        R.drawable.ic_ch_raiscuola,
-        R.drawable.ic_ch_raiyoyo,
-        R.drawable.ic_ch_boing,
-        R.drawable.ic_ch_cartoonito
-    };
-
     private final LauncherModel model;
     private final ActionListener listener;
 
     private final Paint cardPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint borderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint badgePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint bitmapPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Paint titlePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint subPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint headerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -58,13 +33,11 @@ public final class RebirthHomeView extends View implements Runnable {
     private final RectF cardRect = new RectF();
     private final RectF focusRect = new RectF();
     private final RectF badgeRect = new RectF();
-    private final BitmapFactory.Options bitmapOpts = new BitmapFactory.Options();
 
     private final LinearGradient[] appGradients = new LinearGradient[6];
-    private final RectF[] appIconRects = new RectF[6];
-    private final RectF[] channelIconRects = new RectF[9];
-    private Bitmap[] appBitmaps;
-    private Bitmap[] channelBitmaps;
+    // First letter of each tile name, resolved once so onDraw never allocates.
+    private final char[] appInitials = new char[6];
+    private final char[] channelInitials = new char[9];
 
     private final char[] clockChars = new char[] { '2', '0', ':', '1', '5' };
     private final char[] ramChars = new char[16];
@@ -101,17 +74,10 @@ public final class RebirthHomeView extends View implements Runnable {
         tvIconPaint.setStrokeCap(Paint.Cap.ROUND);
         tvIconPaint.setColor(0xFFFFFFFF);
 
-        for (int i = 0; i < appIconRects.length; i++) {
-            appIconRects[i] = new RectF();
-        }
-        for (int i = 0; i < channelIconRects.length; i++) {
-            channelIconRects[i] = new RectF();
-        }
-        bitmapOpts.inScaled = false;
         ramCharsLen = LauncherModel.formatRamChars(418L, ramChars);
 
         initGradients();
-        ensureBitmapsLoaded();
+        initInitials();
     }
 
     @Override
@@ -136,73 +102,14 @@ public final class RebirthHomeView extends View implements Runnable {
         }
     }
 
-    private Bitmap decodeIcon(Resources res, int resId) {
-        bitmapOpts.inPreferredConfig = Bitmap.Config.HARDWARE;
-        Bitmap bmp = BitmapFactory.decodeResource(res, resId, bitmapOpts);
-        if (bmp == null) {
-            bitmapOpts.inPreferredConfig = Bitmap.Config.ARGB_8888;
-            bmp = BitmapFactory.decodeResource(res, resId, bitmapOpts);
+    private void initInitials() {
+        LauncherModel.Tile[] apps = model.getRowTiles(LauncherModel.ROW_APPS);
+        for (int i = 0; i < apps.length && i < appInitials.length; i++) {
+            appInitials[i] = apps[i].title.charAt(0);
         }
-        return bmp;
-    }
-
-    public void ensureBitmapsLoaded() {
-        if (appBitmaps != null && channelBitmaps != null) return;
-        Resources res = getResources();
-
-        if (appBitmaps == null) {
-            appBitmaps = new Bitmap[APP_RES_IDS.length];
-        }
-        for (int i = 0; i < APP_RES_IDS.length; i++) {
-            if (APP_RES_IDS[i] != 0) {
-                Bitmap bmp = decodeIcon(res, APP_RES_IDS[i]);
-                appBitmaps[i] = bmp;
-                if (bmp != null) {
-                    float cx = (64f + i * 195f) + 89f;
-                    float bw = bmp.getWidth();
-                    float bh = bmp.getHeight();
-                    float bx = cx - bw * 0.5f;
-                    float by = 192f - bh * 0.5f;
-                    appIconRects[i].set(bx, by, bx + bw, by + bh);
-                }
-            }
-        }
-
-        if (channelBitmaps == null) {
-            channelBitmaps = new Bitmap[CH_RES_IDS.length];
-        }
-        for (int i = 0; i < CH_RES_IDS.length; i++) {
-            Bitmap bmp = decodeIcon(res, CH_RES_IDS[i]);
-            channelBitmaps[i] = bmp;
-            if (bmp != null) {
-                float cx = (64f + i * 129.5f) + 58f;
-                float bw = bmp.getWidth();
-                float bh = bmp.getHeight();
-                float bx = cx - bw * 0.5f;
-                float by = 462f - bh * 0.5f;
-                channelIconRects[i].set(bx, by, bx + bw, by + bh);
-            }
-        }
-    }
-
-    public void releaseBitmaps() {
-        if (appBitmaps != null) {
-            for (int i = 0; i < appBitmaps.length; i++) {
-                if (appBitmaps[i] != null && !appBitmaps[i].isRecycled()) {
-                    appBitmaps[i].recycle();
-                }
-                appBitmaps[i] = null;
-            }
-            appBitmaps = null;
-        }
-        if (channelBitmaps != null) {
-            for (int i = 0; i < channelBitmaps.length; i++) {
-                if (channelBitmaps[i] != null && !channelBitmaps[i].isRecycled()) {
-                    channelBitmaps[i].recycle();
-                }
-                channelBitmaps[i] = null;
-            }
-            channelBitmaps = null;
+        LauncherModel.Tile[] chs = model.getRowTiles(LauncherModel.ROW_CHANNELS);
+        for (int i = 0; i < chs.length && i < channelInitials.length; i++) {
+            channelInitials[i] = chs[i].title.charAt(0);
         }
     }
 
@@ -230,8 +137,6 @@ public final class RebirthHomeView extends View implements Runnable {
 
     @Override
     protected void onDraw(Canvas canvas) {
-        ensureBitmapsLoaded();
-
         canvas.drawColor(0xFF070A10);
 
         int w = getWidth();
@@ -365,7 +270,7 @@ public final class RebirthHomeView extends View implements Runnable {
             canvas.drawRoundRect(cardRect, 15f, 15f, cardPaint);
             cardPaint.setShader(null);
 
-            // Deep obsidian inner stage behind logo (single fill call, zero redundant stroke call)
+            // Deep obsidian inner stage behind the initial (single fill call, zero redundant stroke call)
             badgeRect.set(x + 14f, y + 18f, x + w - 14f, y + 118f);
             badgePaint.setColor(0x6603060C);
             canvas.drawRoundRect(badgeRect, 10f, 10f, badgePaint);
@@ -374,9 +279,12 @@ public final class RebirthHomeView extends View implements Runnable {
             borderPaint.setColor(focused ? 0xFFFFFFFF : 0xFF1E293B);
             canvas.drawRoundRect(cardRect, 15f, 15f, borderPaint);
 
-            if (i < 5 && appBitmaps != null && appBitmaps[i] != null) {
-                canvas.drawBitmap(appBitmaps[i], null, appIconRects[i], bitmapPaint);
-            } else if (i == 5) {
+            if (i < 5) {
+                // Brand-free glyph: tile initial in the tile accent colour, name is drawn below
+                titlePaint.setTextSize(56f);
+                titlePaint.setColor(t.accentColor);
+                canvas.drawText(appInitials, i, 1, cx, y + 88f, titlePaint);
+            } else {
                 // Live TV DVB-T2 pill + crisp GPU primitive TV icon
                 badgeRect.set(cx - 34f, y + 24f, cx + 34f, y + 42f);
                 badgePaint.setColor(0xFF0284C7);
@@ -451,7 +359,7 @@ public final class RebirthHomeView extends View implements Runnable {
             cardPaint.setColor(t.bgColorStart);
             canvas.drawRoundRect(cardRect, 14f, 14f, cardPaint);
 
-            // Deep obsidian inner logo stage (single fill call, zero redundant stroke call)
+            // Deep obsidian inner stage behind the initial (single fill call, zero redundant stroke call)
             badgeRect.set(x + 9f, y + 50f, x + w - 9f, y + 138f);
             badgePaint.setColor(0x6603060C);
             canvas.drawRoundRect(badgeRect, 9f, 9f, badgePaint);
@@ -476,9 +384,9 @@ public final class RebirthHomeView extends View implements Runnable {
                 canvas.drawText("CH", x + w - 20f, y + 28f, titlePaint);
             }
 
-            if (channelBitmaps != null && channelBitmaps[i] != null) {
-                canvas.drawBitmap(channelBitmaps[i], null, channelIconRects[i], bitmapPaint);
-            }
+            titlePaint.setTextSize(44f);
+            titlePaint.setColor(t.accentColor);
+            canvas.drawText(channelInitials, i, 1, cx, y + 110f, titlePaint);
 
             // Channel Title (14px bold, up from 10.5px!)
             titlePaint.setTextSize(focused ? 14.5f : 13.5f);
