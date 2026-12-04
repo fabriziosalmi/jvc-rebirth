@@ -113,7 +113,7 @@ Run [`scripts/debloat.sh`](scripts/debloat.sh), passing your TV's IP address (ad
 What [`scripts/debloat.sh`](scripts/debloat.sh) performs automatically in 6 stages:
 1. **Launcher & App Sideloading (No Google Account Needed)**:
    - **Default mode**: Installs **Projectivy Launcher** (`com.spocky.projengmenu`, general-purpose configurable TV launcher) and sets it as the default `HOME` activity.
-   - **Optional `--rebirth` mode**: Installs **Rebirth Launcher 1.0.0** (`tv.rebirth.launcher`, `65.57 KB` zero-allocation native launcher pre-configured with Italian DVB-T2 channels and streaming apps), disables `com.spocky.projengmenu` if present, and sets `tv.rebirth.launcher/.MainActivity` as the default `HOME` activity.
+   - **Optional `--rebirth` mode**: Installs **Rebirth Launcher 1.0.1** (`tv.rebirth.launcher`, `36.49 KB` zero-allocation native launcher pre-configured with Italian DVB-T2 channels and streaming apps), disables `com.spocky.projengmenu` if present, and sets `tv.rebirth.launcher/.MainActivity` as the default `HOME` activity.
    - **RaiPlay** (`it.rainet.androidtv`) and **DAZN** (`com.dazn`) are not distributed here: the script installs them from split APKs you exported yourself into the git-ignored `apks/raiplay/` and `apks/dazn/`, and otherwise only warns if they are missing. Install them from the official store on the TV before running it, because stage 2 disables the Play Store (`restore-stock.sh` re-enables it).
 2. **Boot-Safe System Debloat (29 Packages Disabled/Removed)**:
    - Disables 26 memory-hogging packages for `user 0`, including the stock Google TV Launcher (`tvlauncher`, `tvrecommendations`, `partnercustomizer`), Google Assistant (`katniss`), Google Play Store (`com.android.vending`), Wi-Fi Remote (`com.google.android.tv.remote.service`), `settings.intelligence`, `vestel.tv.eib`, `disclaimercustomization`, `vestelreporter`, `cltv.fast`, `freeviewplay`, and Calendar/Contacts sync adapters.
@@ -232,11 +232,13 @@ While **Projectivy Launcher** (`com.spocky.projengmenu`) is kept as the **defaul
 
 ### Local Build & Test Suite (No TV Required)
 
-To compile `RebirthLauncher-1.0.0.apk` and run the 9 JUnit 4 functional, microbenchmark, and bytecode zero-allocation gate tests locally:
+To compile `RebirthLauncher-<versionName>.apk` (the version comes from `launcher/AndroidManifest.xml`) and run the 9 JUnit 4 functional, microbenchmark, and bytecode zero-allocation gate tests locally:
 
 ```bash
 ./launcher/build.sh
 ```
+
+The script expects its toolchain under `/tmp/android-toolchain`; any path can be overridden from the environment instead (`JAVA_HOME`, `BUILD_TOOLS`, `ANDROID_JAR`, `JUNIT_JAR`, `HAMCREST_JAR`). Each build signs with a freshly generated key, so installing over a previous build fails with a signature mismatch; `scripts/debloat.sh` handles this by uninstalling and reinstalling.
 
 ---
 

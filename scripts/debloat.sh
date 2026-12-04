@@ -20,10 +20,10 @@ adb connect "$TV_ADDR"
 
 if [[ "$LAUNCHER_MODE" == "--rebirth" ]]; then
   echo "[1/6] Ensuring Rebirth Launcher (tv.rebirth.launcher) is installed and set as default HOME..."
-  REBIRTH_APK="$APKS_DIR/RebirthLauncher-1.0.0.apk"
+  REBIRTH_APK="$APKS_DIR/RebirthLauncher-1.0.1.apk"
   if [[ ! -f "$REBIRTH_APK" ]]; then
-    echo "  -> Downloading RebirthLauncher-1.0.0.apk from GitHub release..."
-    curl -fL "https://github.com/fabriziosalmi/jvc-rebirth/releases/download/v1.0.0/RebirthLauncher-1.0.0.apk" -o "$REBIRTH_APK"
+    echo "  -> Downloading RebirthLauncher-1.0.1.apk from GitHub release..."
+    curl -fL "https://github.com/fabriziosalmi/jvc-rebirth/releases/download/v1.0.1/RebirthLauncher-1.0.1.apk" -o "$REBIRTH_APK"
   fi
   adb -s "$TV_ADDR" install -r --no-streaming "$REBIRTH_APK" || (adb -s "$TV_ADDR" uninstall tv.rebirth.launcher 2>/dev/null || true; adb -s "$TV_ADDR" install --no-streaming "$REBIRTH_APK")
   if ! adb -s "$TV_ADDR" shell "pm list packages tv.rebirth.launcher" | grep -q "tv.rebirth.launcher"; then

@@ -2,15 +2,19 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-TOOLCHAIN="/tmp/android-toolchain"
-JAVA_HOME="$TOOLCHAIN/zulu17.50.19-ca-jdk17.0.11-macosx_aarch64"
+# Every path can be overridden from the environment; the defaults are the
+# original self-contained toolchain layout under /tmp/android-toolchain.
+TOOLCHAIN="${TOOLCHAIN:-/tmp/android-toolchain}"
+JAVA_HOME="${JAVA_HOME:-$TOOLCHAIN/zulu17.50.19-ca-jdk17.0.11-macosx_aarch64}"
 export JAVA_HOME
 export PATH="$JAVA_HOME/bin:$PATH"
 
-BUILD_TOOLS="$TOOLCHAIN/android-14"
-ANDROID_JAR="$TOOLCHAIN/android-30.jar"
-JUNIT_JAR="$TOOLCHAIN/junit.jar"
-HAMCREST_JAR="$TOOLCHAIN/hamcrest.jar"
+BUILD_TOOLS="${BUILD_TOOLS:-$TOOLCHAIN/android-14}"
+ANDROID_JAR="${ANDROID_JAR:-$TOOLCHAIN/android-30.jar}"
+JUNIT_JAR="${JUNIT_JAR:-$TOOLCHAIN/junit.jar}"
+HAMCREST_JAR="${HAMCREST_JAR:-$TOOLCHAIN/hamcrest.jar}"
+
+VERSION="$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' "$SCRIPT_DIR/AndroidManifest.xml")"
 
 BUILD_DIR="$SCRIPT_DIR/build"
 rm -rf "$BUILD_DIR"
@@ -66,7 +70,7 @@ keytool -genkeypair -v \
   -storepass rebirth123 -keypass rebirth123 \
   -dname "CN=Rebirth Launcher, OU=TV, O=JVCRebirth, L=Genoa, ST=IT, C=IT" >/dev/null 2>&1
 
-OUT_APK="$SCRIPT_DIR/../apks/RebirthLauncher-1.0.0.apk"
+OUT_APK="$SCRIPT_DIR/../apks/RebirthLauncher-$VERSION.apk"
 "$BUILD_TOOLS/apksigner" sign \
   --ks "$KEYSTORE" \
   --ks-pass pass:rebirth123 \
