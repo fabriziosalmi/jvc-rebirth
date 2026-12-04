@@ -114,7 +114,7 @@ What [`scripts/debloat.sh`](scripts/debloat.sh) performs automatically in 6 stag
 1. **Launcher & App Sideloading (No Google Account Needed)**:
    - **Default mode**: Installs **Projectivy Launcher** (`com.spocky.projengmenu`, general-purpose configurable TV launcher) and sets it as the default `HOME` activity.
    - **Optional `--rebirth` mode**: Installs **Rebirth Launcher 1.0.0** (`tv.rebirth.launcher`, `65.57 KB` zero-allocation native launcher pre-configured with Italian DVB-T2 channels and streaming apps), disables `com.spocky.projengmenu` if present, and sets `tv.rebirth.launcher/.MainActivity` as the default `HOME` activity.
-   - If present in `apks/`, also sideloads **RaiPlay** (`it.rainet.androidtv`) and **DAZN** (`com.dazn`).
+   - **RaiPlay** (`it.rainet.androidtv`) and **DAZN** (`com.dazn`) are not distributed here: the script installs them from split APKs you exported yourself into the git-ignored `apks/raiplay/` and `apks/dazn/`, and otherwise only warns if they are missing. Install them from the official store on the TV before running it, because stage 2 disables the Play Store (`restore-stock.sh` re-enables it).
 2. **Boot-Safe System Debloat (29 Packages Disabled/Removed)**:
    - Disables 26 memory-hogging packages for `user 0`, including the stock Google TV Launcher (`tvlauncher`, `tvrecommendations`, `partnercustomizer`), Google Assistant (`katniss`), Google Play Store (`com.android.vending`), Wi-Fi Remote (`com.google.android.tv.remote.service`), `settings.intelligence`, `vestel.tv.eib`, `disclaimercustomization`, `vestelreporter`, `cltv.fast`, `freeviewplay`, and Calendar/Contacts sync adapters.
    - Uninstalls `com.spotify.tv.android`, `com.netflix.ninja`, and `com.google.android.marvin.talkback`.
@@ -258,10 +258,18 @@ jvc-rebirth/
 |-- scripts/
 |   |-- debloat.sh                      # Automated 6-stage debloat, AOT compilation, and kernel/TV tuning
 |   `-- restore-stock.sh                # Re-enables stock launcher, Play Store, and default animations
-`-- apks/                               # Local APKs (auto-downloaded or built for offline sideloading)
+`-- apks/                               # Local, git-ignored APKs (downloaded launcher, locally built Rebirth Launcher)
 ```
 
 To revert to the stock Google TV Launcher and re-enable disabled packages at any time:
 ```bash
 ./scripts/restore-stock.sh 192.168.1.100:5555
 ```
+
+---
+
+## 8. License
+
+The code and documentation of this repository (scripts, the Rebirth Launcher source under `launcher/`, and the docs) are released under the [MIT License](LICENSE), Copyright (c) 2026 Fabrizio Salmi.
+
+Third-party applications are the property of their respective authors and are not covered by this license: this applies to Projectivy Launcher and to any APK not built from this repository. DAZN and RaiPlay are not distributed here; install them from the official store. Names, logos and trademarks of third-party services remain the property of their owners.

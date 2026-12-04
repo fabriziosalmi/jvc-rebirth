@@ -56,25 +56,26 @@ else
   ACTIVE_HOME_COMPONENT="com.spocky.projengmenu/com.spocky.projengmenu.ui.home.MainActivity"
 fi
 
-if ! adb -s "$TV_ADDR" shell "pm list packages it.rainet.androidtv" | grep -q "it.rainet.androidtv"; then
-  if [[ -f "$APKS_DIR/raiplay/it.rainet.androidtv.apk" ]]; then
-    adb -s "$TV_ADDR" install-multiple \
-      "$APKS_DIR/raiplay/it.rainet.androidtv.apk" \
-      "$APKS_DIR/raiplay/config.armeabi_v7a.apk" \
-      "$APKS_DIR/raiplay/config.it.apk" \
-      "$APKS_DIR/raiplay/config.xhdpi.apk"
+# RaiPlay and DAZN are third-party applications and are not distributed with this repository.
+# Install them from the official store on the TV before running this script, because stage 2
+# disables the Play Store (scripts/restore-stock.sh re-enables it).
+# If you exported the split APKs yourself into apks/<dir>/ (git-ignored), they are installed
+# from there; otherwise the script only warns.
+install_optional() {
+  local pkg="$1" dir="$APKS_DIR/$2"; shift 2
+  if adb -s "$TV_ADDR" shell "pm list packages $pkg" | grep -q "$pkg"; then
+    return 0
   fi
-fi
-
-if ! adb -s "$TV_ADDR" shell "pm list packages com.dazn" | grep -q "com.dazn"; then
-  if [[ -f "$APKS_DIR/dazn/com.dazn.apk" ]]; then
-    adb -s "$TV_ADDR" install-multiple \
-      "$APKS_DIR/dazn/com.dazn.apk" \
-      "$APKS_DIR/dazn/config.it.apk" \
-      "$APKS_DIR/dazn/config.en.apk" \
-      "$APKS_DIR/dazn/config.xhdpi.apk"
+  if [[ -f "$dir/$1" ]]; then
+    local files=()
+    for f in "$@"; do files+=("$dir/$f"); done
+    adb -s "$TV_ADDR" install-multiple "${files[@]}"
+  else
+    echo "  [!] $pkg is not installed: install it from the official store on the TV (not provided by this repository)."
   fi
-fi
+}
+install_optional it.rainet.androidtv raiplay it.rainet.androidtv.apk config.armeabi_v7a.apk config.it.apk config.xhdpi.apk
+install_optional com.dazn dazn com.dazn.apk config.it.apk config.en.apk config.xhdpi.apk
 
 echo "[2/6] Disabling boot-verified bloatware packages..."
 # CRITICAL NOTE: Never disable FusedLocation, PacProcessor, OsuLogin, SecureElement,
