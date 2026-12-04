@@ -87,7 +87,6 @@ public final class MainActivity extends Activity
     protected void onResume() {
         super.onResume();
         if (homeView != null) {
-            homeView.ensureBitmapsLoaded();
             homeView.requestFocus();
         }
         handler.removeMessages(MSG_REFRESH_STATUS);
@@ -99,22 +98,6 @@ public final class MainActivity extends Activity
     protected void onPause() {
         super.onPause();
         handler.removeMessages(MSG_REFRESH_STATUS);
-    }
-
-    @Override
-    protected void onStop() {
-        super.onStop();
-        if (homeView != null) {
-            homeView.releaseBitmaps();
-        }
-    }
-
-    @Override
-    public void onTrimMemory(int level) {
-        super.onTrimMemory(level);
-        if (level >= TRIM_MEMORY_UI_HIDDEN && homeView != null) {
-            homeView.releaseBitmaps();
-        }
     }
 
     @Override
