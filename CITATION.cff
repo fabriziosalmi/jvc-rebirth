@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+type: software
+message: "If you use jvc-rebirth in research, benchmarks, or production documentation, please cite it as below."
+title: "jvc-rebirth"
+abstract: "Step-by-step engineering guide and ADB toolkit to optimize 1 GB RAM JVC / Vestel Android TV (MediaTek m5621)"
+authors:
+  - family-names: "Salmi"
+    given-names: "Fabrizio"
+    alias: "fabriziosalmi"
+repository-code: "https://github.com/fabriziosalmi/jvc-rebirth"
+url: "https://github.com/fabriziosalmi/jvc-rebirth"
+license: "MIT"
+version: "1.0.1"
+date-released: "2026-12-04"
+keywords:
+  - "hacking"
+  - "jvc"
+  - "reverse-engineered"
+  - "smart-tv"
+  - "java"
+  - "open-source"
